@@ -17,5 +17,17 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # Talks to postgres over the compose network, not the host-mapped port.
+      DATABASE_URL: postgresql://patentdiff:patentdiff@postgres:5432/patentdiff
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
